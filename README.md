@@ -26,6 +26,8 @@ It reads important parameters from your boiler and heating circuits and exposes 
 - Display values in Home Assistant dashboards (history graphs, status indicators, diagnostics).
 - Map error and warning codes to human readable text for easier diagnosis.
 - Expose **expert parameters** from the WTC expert menu (P10/P12/P18/…/P52) as diagnostic sensors (depending on your installation).
+- Provide native Home Assistant climate entities for room-controlled FS2/FS3
+  heating circuits, including HomeKit Bridge support.
 
 ## Requirements
 
@@ -107,6 +109,29 @@ The integration queries various parameters from the WCM-COM interface and expose
   editor is available as `custom:weishaupt-time-program-card` for dashboards.
 
 Expert sensors are marked as diagnostic entities in Home Assistant and may be `unavailable` if your installation does not expose the corresponding value.
+
+### Climate entities and HomeKit
+
+A native climate entity is created for every detected FS2/FS3 heating circuit
+that reports a real internal or external room sensor. The integrated WTC/FS1
+circuit is omitted when its room-temperature value comes from the boiler rather
+than a room sensor.
+
+- Current temperature is the measured heating-circuit room temperature.
+- Target temperature is the writable **normal room temperature** (10–35 °C,
+  0.5 K steps).
+- `Off` selects **summer mode**, disabling room heating without disabling
+  domestic hot water.
+- `Heat` restores the previous heating mode, or heating program 1 after a
+  restart.
+- The current action is `heating` only when the heating-circuit pump runs and
+  the flow temperature is at least 1 K above the room temperature; otherwise it
+  is `idle`.
+
+Temperature and mode changes require **Allow writes to WCM-COM (expert mode)**.
+To expose one circuit to Apple Home, create a dedicated **HomeKit Bridge** in
+Home Assistant and include only the desired climate entity. HomeKit then shows
+it as a thermostat.
 
 ### Context help for configuration entities
 

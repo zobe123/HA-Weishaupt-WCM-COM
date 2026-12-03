@@ -4,6 +4,18 @@ Release notes are written for Home Assistant and HACS: short headings, concise
 bullet points, and no raw commit list. Before creating a version tag, replace
 `Unreleased` with the exact version number used by the tag.
 
+## [1.5.9b1]
+
+### Added
+
+- Add native Home Assistant climate entities for detected FS2/FS3 heating
+  circuits with a real room sensor. They expose measured room temperature, the
+  writable normal room-temperature setpoint, heat/off mode and actual
+  heat-transport activity derived from pump output and flow temperature.
+- Make the climate entities suitable for a HomeKit Bridge. Turning a circuit
+  off selects summer mode so domestic hot water remains active; turning it on
+  restores the previous heating mode or falls back to heating program 1.
+
 ## [1.5.8]
 
 ### Fixed

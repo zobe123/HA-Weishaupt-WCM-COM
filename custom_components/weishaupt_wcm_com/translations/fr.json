@@ -1250,6 +1250,11 @@
       "wcm_com_firmware": {
         "name": "Firmware WCM-COM"
       }
+    },
+    "climate": {
+      "heating_circuit": {
+        "name": "Climat"
+      }
     }
   },
   "exceptions": {

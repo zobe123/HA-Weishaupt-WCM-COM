@@ -56,7 +56,7 @@ from .frontend import async_register_frontend, async_unregister_frontend
 
 _LOGGER = logging.getLogger(__name__)
 
-BASE_PLATFORMS: list[str] = ["sensor", "select", "number"]
+BASE_PLATFORMS: list[str] = ["sensor", "select", "number", "climate"]
 
 FIRMWARE_UPDATE_UNIQUE_ID = "weishaupt_wcm_com_firmware"
 OPTIONAL_CALENDAR_UNIQUE_IDS = {
@@ -326,6 +326,20 @@ def _parameter_unique_ids(parameter: dict) -> set[tuple[str, str]]:
         ("sensor", f"weishaupt_{slug}"),
         ("number", f"weishaupt_{slug}_number"),
     }
+    for prefix, climate_unique_id in (
+        ("HK1 ", "weishaupt_hk1_climate"),
+        ("HK2 ", "weishaupt_hk2_climate"),
+    ):
+        if name.startswith(prefix) and name.removeprefix(prefix) in {
+            "Config Voltage",
+            "Config Ext Room Sensor",
+            "User Betriebsart",
+            "Raumtemperatur",
+            "Vorlauftemperatur",
+            "User Normal Raumtemperatur",
+        }:
+            unique_ids.add(("climate", climate_unique_id))
+            break
     select_suffixes = {
         "Config HK Type": "config_hk_type",
         "Config Regelvariante": "config_regelvariante",

@@ -1244,6 +1244,11 @@
       "wcm_com_firmware": {
         "name": "WCM-COM firmware"
       }
+    },
+    "climate": {
+      "heating_circuit": {
+        "name": "Climate"
+      }
     }
   },
   "exceptions": {
