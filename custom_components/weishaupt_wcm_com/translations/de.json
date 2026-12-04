@@ -1249,6 +1249,11 @@
       "heating_circuit": {
         "name": "Heizkreis"
       }
+    },
+    "water_heater": {
+      "domestic_hot_water": {
+        "name": "Warmwasser"
+      }
     }
   },
   "exceptions": {

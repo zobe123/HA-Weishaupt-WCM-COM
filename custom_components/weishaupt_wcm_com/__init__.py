@@ -56,7 +56,13 @@ from .frontend import async_register_frontend, async_unregister_frontend
 
 _LOGGER = logging.getLogger(__name__)
 
-BASE_PLATFORMS: list[str] = ["sensor", "select", "number", "climate"]
+BASE_PLATFORMS: list[str] = [
+    "sensor",
+    "select",
+    "number",
+    "climate",
+    "water_heater",
+]
 
 FIRMWARE_UPDATE_UNIQUE_ID = "weishaupt_wcm_com_firmware"
 OPTIONAL_CALENDAR_UNIQUE_IDS = {
@@ -327,6 +333,7 @@ def _parameter_unique_ids(parameter: dict) -> set[tuple[str, str]]:
         ("number", f"weishaupt_{slug}_number"),
     }
     for prefix, climate_unique_id in (
+        ("WTC HK1 ", "weishaupt_wtc_hk1_climate"),
         ("HK1 ", "weishaupt_hk1_climate"),
         ("HK2 ", "weishaupt_hk2_climate"),
     ):
@@ -340,6 +347,8 @@ def _parameter_unique_ids(parameter: dict) -> set[tuple[str, str]]:
         }:
             unique_ids.add(("climate", climate_unique_id))
             break
+    if name == "Warmwassertemperatur" or name.endswith("User Normal WW Soll"):
+        unique_ids.add(("water_heater", "weishaupt_domestic_hot_water"))
     select_suffixes = {
         "Config HK Type": "config_hk_type",
         "Config Regelvariante": "config_regelvariante",

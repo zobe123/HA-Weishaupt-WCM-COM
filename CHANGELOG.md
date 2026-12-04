@@ -4,6 +4,18 @@ Release notes are written for Home Assistant and HACS: short headings, concise
 bullet points, and no raw commit list. Before creating a version tag, replace
 `Unreleased` with the exact version number used by the tag.
 
+## [1.5.10b1]
+
+### Added
+
+- Create a native thermostat for the WTC-integrated FS1 heating circuit when a
+  real room sensor is detected, matching the existing automatic FS2/FS3
+  thermostats.
+- Add one automatically detected domestic-hot-water entity with storage and
+  target temperatures for Home Assistant and HomeKit. Temperature writes use
+  the controller that actually exposes the hot-water setpoint; on/off control
+  is deliberately omitted to prevent accidental hot-water shutdown.
+
 ## [1.5.9]
 
 ### Added

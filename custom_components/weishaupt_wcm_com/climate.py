@@ -31,7 +31,7 @@ PUMP_ON_CODES = {1, 3}  # Manual on, automatic on
 
 @dataclass(frozen=True)
 class HeatingCircuit:
-    """Wire-level description of one external FS heating circuit."""
+    """Wire-level description of one FS heating circuit."""
 
     prefix: str
     bus: int
@@ -63,6 +63,7 @@ class HeatingCircuit:
 
 
 CIRCUITS = (
+    HeatingCircuit("WTC HK1", 0, "weishaupt_wtc_hk1_climate"),
     HeatingCircuit("HK1", 1, "weishaupt_hk1_climate"),
     HeatingCircuit("HK2", 2, "weishaupt_hk2_climate"),
 )
@@ -91,7 +92,7 @@ async def async_setup_entry(
             continue
         if data.get(f"{circuit.prefix} User Mode Kind") != "hk":
             continue
-        if data.get(circuit.room_sensor) not in (1, 2):
+        if data.get(circuit.room_sensor) not in (1, 2, 4):
             continue
         if any(data.get(name) is None for name in required):
             continue

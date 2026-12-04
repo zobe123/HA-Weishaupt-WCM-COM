@@ -1255,6 +1255,11 @@
       "heating_circuit": {
         "name": "Climat"
       }
+    },
+    "water_heater": {
+      "domestic_hot_water": {
+        "name": "Eau chaude sanitaire"
+      }
     }
   },
   "exceptions": {

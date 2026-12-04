@@ -51,6 +51,7 @@ def coordinator_with_data(hass, data: dict) -> DataUpdateCoordinator:
 
 async def test_setup_creates_only_room_controlled_heating_circuits(hass) -> None:
     data = {
+        **circuit_data("WTC HK1", room_sensor=4),
         **circuit_data("HK1"),
         **circuit_data("HK2", room_sensor=0),
     }
@@ -68,11 +69,37 @@ async def test_setup_creates_only_room_controlled_heating_circuits(hass) -> None
 
     await async_setup_entry(hass, entry, lambda entities: added.extend(entities))
 
-    assert len(added) == 1
-    assert added[0].unique_id == "weishaupt_hk1_climate"
+    assert [entity.unique_id for entity in added] == [
+        "weishaupt_wtc_hk1_climate",
+        "weishaupt_hk1_climate",
+    ]
     assert added[0].device_info["identifiers"] == {
+        (DOMAIN, "weishaupt_wtc_hk1")
+    }
+    assert added[1].device_info["identifiers"] == {
         (DOMAIN, "weishaupt_hk1")
     }
+
+
+async def test_wtc_integrated_climate_writes_bus_zero_and_stays_idle_without_em(hass) -> None:
+    data = circuit_data("WTC HK1", room_sensor=4)
+    data.pop("WTC HK1 Config Voltage")
+    data.pop("WTC HK1 Vorlauftemperatur")
+    coordinator = coordinator_with_data(hass, data)
+    api = Mock()
+    entity = WeishauptHeatingCircuitClimate(
+        coordinator,
+        api,
+        CIRCUITS[0],
+        allow_write=True,
+    )
+    entity.hass = hass
+
+    assert entity.current_temperature == 22.0
+    assert entity.hvac_action == HVACAction.IDLE
+
+    await entity.async_set_temperature(**{ATTR_TEMPERATURE: 22.5})
+    api.write_parameter.assert_called_once_with(5, 0, 6, 225)
 
 
 async def test_climate_reports_room_target_mode_and_actual_heat_transport(hass) -> None:
@@ -81,7 +108,7 @@ async def test_climate_reports_room_target_mode_and_actual_heat_transport(hass) 
     entity = WeishauptHeatingCircuitClimate(
         coordinator,
         Mock(),
-        CIRCUITS[0],
+        CIRCUITS[1],
         allow_write=True,
     )
 
@@ -105,7 +132,7 @@ async def test_climate_writes_normal_target_and_restores_previous_program(hass) 
     entity = WeishauptHeatingCircuitClimate(
         coordinator,
         api,
-        CIRCUITS[0],
+        CIRCUITS[1],
         allow_write=True,
     )
     entity.hass = hass
@@ -161,7 +188,7 @@ async def test_climate_rejects_unsafe_or_read_only_writes(hass) -> None:
     entity = WeishauptHeatingCircuitClimate(
         coordinator,
         Mock(),
-        CIRCUITS[1],
+        CIRCUITS[2],
         allow_write=True,
     )
     entity.hass = hass
@@ -172,7 +199,7 @@ async def test_climate_rejects_unsafe_or_read_only_writes(hass) -> None:
     read_only = WeishauptHeatingCircuitClimate(
         coordinator,
         Mock(),
-        CIRCUITS[1],
+        CIRCUITS[2],
         allow_write=False,
     )
     read_only.hass = hass

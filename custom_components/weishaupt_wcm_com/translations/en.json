@@ -1249,6 +1249,11 @@
       "heating_circuit": {
         "name": "Climate"
       }
+    },
+    "water_heater": {
+      "domestic_hot_water": {
+        "name": "Hot water"
+      }
     }
   },
   "exceptions": {
