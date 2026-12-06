@@ -4,6 +4,16 @@ Release notes are written for Home Assistant and HACS: short headings, concise
 bullet points, and no raw commit list. Before creating a version tag, replace
 `Unreleased` with the exact version number used by the tag.
 
+## [1.5.10b2]
+
+### Fixed
+
+- Use Home Assistant's native temperature API on current releases without
+  dropping compatibility with older supported versions. This removes the
+  climate deprecation warnings scheduled for removal in Home Assistant 2027.11
+  and keeps both heating-circuit and hot-water temperatures available on Home
+  Assistant 2024.7 and later.
+
 ## [1.5.10b1]
 
 ### Added

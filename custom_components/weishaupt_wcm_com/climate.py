@@ -12,7 +12,7 @@ from homeassistant.components.climate.const import (
     HVACMode,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
+from homeassistant.const import ATTR_TEMPERATURE
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -22,6 +22,7 @@ from .base_entity import WeishauptBaseEntity
 from .const import DOMAIN
 from .device_model import device_info
 from .protocol import encode_value
+from .temperature_compat import temperature_compatibility_mixin
 
 
 OFF_MODE_CODES = {1, 5}  # Standby, summer
@@ -108,14 +109,19 @@ async def async_setup_entry(
     async_add_entities(climates)
 
 
+ClimateTemperatureMixin = temperature_compatibility_mixin(ClimateEntity)
+
+
 class WeishauptHeatingCircuitClimate(
-    CoordinatorEntity, WeishauptBaseEntity, ClimateEntity
+    CoordinatorEntity,
+    WeishauptBaseEntity,
+    ClimateTemperatureMixin,
+    ClimateEntity,
 ):
     """Thermostat-style control surface for a Weishaupt heating circuit."""
 
     _attr_has_entity_name = True
     _attr_translation_key = "heating_circuit"
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_hvac_modes = [HVACMode.OFF, HVACMode.HEAT]
     _attr_min_temp = 10.0
     _attr_max_temp = 35.0
@@ -169,20 +175,18 @@ class WeishauptHeatingCircuitClimate(
         return (
             super().available
             and self._raw_mode is not None
-            and self.current_temperature is not None
-            and self.target_temperature is not None
+            and self._current_temperature_value() is not None
+            and self._target_temperature_value() is not None
         )
 
-    @property
-    def current_temperature(self) -> float | None:
+    def _current_temperature_value(self) -> float | None:
         """Return the measured room temperature."""
 
         return self._temperature(
             (self.coordinator.data or {}).get(self._circuit.room_temperature)
         )
 
-    @property
-    def target_temperature(self) -> float | None:
+    def _target_temperature_value(self) -> float | None:
         """Return the writable normal room-temperature setpoint."""
 
         return self._temperature(
@@ -216,7 +220,7 @@ class WeishauptHeatingCircuitClimate(
         except (TypeError, ValueError):
             pump_on = False
         flow = self._temperature(data.get(self._circuit.flow_temperature))
-        room = self.current_temperature
+        room = self._current_temperature_value()
         if pump_on and flow is not None and room is not None and flow >= room + 1.0:
             return HVACAction.HEATING
         return HVACAction.IDLE

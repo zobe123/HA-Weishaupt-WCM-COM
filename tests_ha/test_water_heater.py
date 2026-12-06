@@ -102,8 +102,8 @@ async def test_water_heater_reports_and_writes_canonical_temperatures(hass) -> N
     )
     entity.hass = hass
 
-    assert entity.native_current_temperature == 47.5
-    assert entity.native_target_temperature == 52.0
+    assert entity._current_temperature_value() == 47.5
+    assert entity._target_temperature_value() == 52.0
     assert entity.current_operation == STATE_ON
     assert entity.supported_features == WaterHeaterEntityFeature.TARGET_TEMPERATURE
     assert entity.operation_list is None

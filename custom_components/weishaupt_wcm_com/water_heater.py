@@ -10,7 +10,7 @@ from homeassistant.components.water_heater import (
     WaterHeaterEntityFeature,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import ATTR_TEMPERATURE, STATE_ON, UnitOfTemperature
+from homeassistant.const import ATTR_TEMPERATURE, STATE_ON
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -20,6 +20,7 @@ from .base_entity import WeishauptBaseEntity
 from .const import DOMAIN
 from .device_model import device_info
 from .protocol import encode_value
+from .temperature_compat import temperature_compatibility_mixin
 
 
 @dataclass(frozen=True)
@@ -84,15 +85,20 @@ async def async_setup_entry(
     )
 
 
+WaterHeaterTemperatureMixin = temperature_compatibility_mixin(WaterHeaterEntity)
+
+
 class WeishauptWaterHeater(
-    CoordinatorEntity, WeishauptBaseEntity, WaterHeaterEntity
+    CoordinatorEntity,
+    WeishauptBaseEntity,
+    WaterHeaterTemperatureMixin,
+    WaterHeaterEntity,
 ):
     """Temperature-only control surface for the domestic-hot-water storage."""
 
     _attr_has_entity_name = True
     _attr_translation_key = "domestic_hot_water"
     _attr_unique_id = "weishaupt_domestic_hot_water"
-    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_min_temp = 8.0
     _attr_max_temp = 80.0
     _attr_target_temperature_step = 1.0
@@ -117,14 +123,12 @@ class WeishauptWaterHeater(
 
         return device_info("Warmwassertemperatur", hot_water=True)
 
-    @property
-    def native_current_temperature(self) -> float | None:
+    def _current_temperature_value(self) -> float | None:
         """Return the measured storage temperature."""
 
         return _temperature((self.coordinator.data or {}).get("Warmwassertemperatur"))
 
-    @property
-    def native_target_temperature(self) -> float | None:
+    def _target_temperature_value(self) -> float | None:
         """Return the normal domestic-hot-water target."""
 
         return _temperature((self.coordinator.data or {}).get(self._control.target_name))
@@ -141,9 +145,9 @@ class WeishauptWaterHeater(
 
         return (
             super().available
-            and self.native_current_temperature is not None
-            and self.native_current_temperature > 0
-            and self.native_target_temperature is not None
+            and self._current_temperature_value() is not None
+            and self._current_temperature_value() > 0
+            and self._target_temperature_value() is not None
         )
 
     async def async_set_temperature(self, **kwargs: Any) -> None:
