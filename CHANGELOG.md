@@ -4,6 +4,20 @@ Release notes are written for Home Assistant and HACS: short headings, concise
 bullet points, and no raw commit list. Before creating a version tag, replace
 `Unreleased` with the exact version number used by the tag.
 
+## [1.5.10]
+
+### Added
+
+- Complete automatic thermostat creation for detected FS1/FS2/FS3 heating
+  circuits with a real room sensor.
+- Add one automatically detected hot-water entity with storage and target
+  temperatures; on/off control stays disabled for safety.
+
+### Fixed
+
+- Use Home Assistant's native temperature API without warnings while retaining
+  compatibility with Home Assistant 2024.7 and later.
+
 ## [1.5.10b2]
 
 ### Fixed
